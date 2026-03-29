@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>Online Banking System</title>
+
+    <style>
+     body {
+           background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+                url('/image/bg1.jpg');
+           background-size: cover;
+           background-position: center;
+
+     }
+
+     h1 {
+         color: white;
+         margin-top: 20px;
+         text-align:center;
+     }
+
+     .container {
+         display: flex;
+         flex-wrap: wrap;
+         justify-content: center;
+         padding: 20px;
+     }
+
+     .box {
+         background: rgba(255, 255, 255, 0.2);
+         backdrop-filter: blur(10px);
+         border-radius: 15px;
+         padding: 20px;
+         margin: 15px;
+         width: 280px;
+         box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+         transition: transform 0.3s;
+     }
+
+     .box:hover {
+         transform: scale(1.05);
+     }
+
+     .box h3 {
+         color: white;
+         margin-bottom: 10px;
+     }
+
+     input {
+         width: 90%;
+         padding: 10px;
+         margin: 6px 0;
+         border: none;
+         border-radius: 8px;
+         outline: none;
+     }
+
+     input:focus {
+         box-shadow: 0 0 5px #00f2fe;
+     }
+
+     button {
+         width: 95%;
+         padding: 10px;
+         margin-top: 10px;
+         border: none;
+         border-radius: 8px;
+         background: #ffffff;
+         color: #333;
+         font-weight: bold;
+         cursor: pointer;
+         transition: 0.3s;
+     }
+
+     button:hover {
+         background: #00f2fe;
+         color: white;
+     }
+
+     ul {
+         list-style: none;
+         padding: 0;
+         margin-top: 10px;
+     }
+
+     li {
+         background: rgba(255,255,255,0.3);
+         margin: 5px 0;
+         padding: 8px;
+         border-radius: 6px;
+         color: white;
+         font-size: 14px;
+     }
+    </style>
+
+</head>
+
+<body>
+
+<h1>Online Banking System</h1>
+
+<div class="container">
+
+    <!-- CREATE USER -->
+    <div class="box">
+        <h3>Create Account</h3>
+        <input type="text" id="name" placeholder="Name">
+        <input type="text" id="email" placeholder="Email">
+        <input type="text" id="password" placeholder="Password">
+        <input type="number" id="balance" placeholder="Initial Balance">
+        <button onclick="createUser()">Create</button>
+    </div>
+
+    <!-- SHOW USERS -->
+    <div class="box">
+        <h3>All Users</h3>
+        <button onclick="getUsers()">Load Users</button>
+        <ul id="userList"></ul>
+    </div>
+
+    <!-- DEPOSIT -->
+    <div class="box">
+        <h3>Deposit</h3>
+        <input type="number" id="depositId" placeholder="User ID">
+        <input type="number" id="depositAmount" placeholder="Amount">
+        <button onclick="deposit()">Deposit</button>
+    </div>
+
+    <!-- WITHDRAW -->
+    <div class="box">
+        <h3>Withdraw</h3>
+        <input type="number" id="withdrawId" placeholder="User ID">
+        <input type="number" id="withdrawAmount" placeholder="Amount">
+        <button onclick="withdraw()">Withdraw</button>
+    </div>
+
+    <!-- TRANSFER -->
+    <div class="box">
+        <h3>Transfer</h3>
+        <input type="number" id="fromId" placeholder="From ID">
+        <input type="number" id="toId" placeholder="To ID">
+        <input type="number" id="transferAmount" placeholder="Amount">
+        <button onclick="transfer()">Transfer</button>
+    </div>
+
+    <!-- UPDATE USER -->
+    <div class="box">
+        <h3>Update User</h3>
+        <input type="number" id="updateId" placeholder="User ID">
+        <input type="text" id="updateName" placeholder="Name">
+        <input type="text" id="updateEmail" placeholder="Email">
+        <input type="text" id="updatePassword" placeholder="Password">
+        <input type="number" id="updateBalance" placeholder="Balance">
+        <button onclick="updateUser()">Update</button>
+    </div>
+
+</div>
+
+<script>
+
+    // CREATE USER
+    function createUser() {
+        fetch("http://localhost:8080/addUser", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                name: document.getElementById("name").value,
+                email: document.getElementById("email").value,
+                password: document.getElementById("password").value,
+                balance: document.getElementById("balance").value
+            })
+        })
+        .then(res => res.json())
+        .then(data => alert("User Created ID: " + data.id));
+    }
+
+    // GET USERS
+    function getUsers() {
+        fetch("http://localhost:8080/getUsers")
+        .then(res => res.json())
+        .then(data => {
+            let list = document.getElementById("userList");
+            list.innerHTML = "";
+
+            data.forEach(user => {
+                let li = document.createElement("li");
+                li.innerText = `ID: ${user.id} | ${user.name} | ${user.email} | ${user.balance}`;
+                list.appendChild(li);
+            });
+        });
+    }
+
+    // DEPOSIT
+    function deposit() {
+        let id = document.getElementById("depositId").value;
+        let amount = document.getElementById("depositAmount").value;
+
+        fetch(`http://localhost:8080/deposit/${id}/${amount}`, {
+            method: "PUT"
+        })
+        .then(res => res.json())
+        .then(data => alert("New Balance: ₹" + data.balance));
+    }
+
+    // WITHDRAW
+    function withdraw() {
+        let id = document.getElementById("withdrawId").value;
+        let amount = document.getElementById("withdrawAmount").value;
+
+        fetch(`http://localhost:8080/withdraw/${id}/${amount}`, {
+            method: "PUT"
+        })
+        .then(res => res.json())
+        .then(data => alert("New Balance: ₹" + data.balance))
+        .catch(err => alert("Error ❌"));
+    }
+
+    // TRANSFER
+    function transfer() {
+        let fromId = document.getElementById("fromId").value;
+        let toId = document.getElementById("toId").value;
+        let amount = document.getElementById("transferAmount").value;
+
+        fetch(`http://localhost:8080/transfer/${fromId}/${toId}/${amount}`, {
+            method: "PUT"
+        })
+        .then(res => res.text())
+        .then(data => alert(data));
+    }
+
+    // UPDATE USER
+    function updateUser() {
+        let id = document.getElementById("updateId").value;
+
+        let user = {
+            name: document.getElementById("updateName").value,
+            email: document.getElementById("updateEmail").value,
+            password: document.getElementById("updatePassword").value,
+            balance: document.getElementById("updateBalance").value
+        };
+
+        fetch(`http://localhost:8080/update/${id}`, {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(user)
+        })
+        .then(res => res.json())
+        .then(data => alert("User Updated ✅"))
+        .catch(err => alert("Error ❌"));
+    }
+
+</script>
+</body>
+</html>
